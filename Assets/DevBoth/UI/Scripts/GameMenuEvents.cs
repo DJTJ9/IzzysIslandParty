@@ -431,7 +431,13 @@ private void Awake()
         pauseMenu.style.display = DisplayStyle.None;
         UnfreezeTimeScale();
     }
-    
+
+    private static void ShowMenuCursor()
+    {
+        UnityEngine.Cursor.lockState = CursorLockMode.None;
+        UnityEngine.Cursor.visible = true;
+    }
+
     private void OnMouseSensitivityXChange(ChangeEvent<float> _evt)
     {
         mouseSensitivityX.Value = _evt.newValue;
@@ -469,6 +475,7 @@ private void Awake()
     public void ShowEndScreenUI()
     {
         resultsScreen.style.display = DisplayStyle.Flex;
+        ShowMenuCursor();
         FocusButton(resultScreenContinueButton);
     }
 
@@ -774,6 +781,7 @@ private void Awake()
     {
         ShowResults(currentPlayers.Players);
         resultsScreen.style.display = DisplayStyle.Flex;
+        ShowMenuCursor();
         FocusButton(resultScreenContinueButton);
     }
 
@@ -781,6 +789,7 @@ private void Awake()
     {
         ShowSwaggySnapshotsResults(currentPlayersSwaggySnapshots.Players);
         resultsScreen.style.display = DisplayStyle.Flex;
+        ShowMenuCursor();
         FocusButton(resultScreenContinueButton);
     }
 
@@ -788,6 +797,7 @@ private void Awake()
     {
         ShowMinigolfClassicResults(currentPlayersRacing.Players);
         resultsScreen.style.display = DisplayStyle.Flex;
+        ShowMenuCursor();
         FocusButton(resultScreenContinueButton);
     }
     
@@ -795,6 +805,7 @@ private void Awake()
     {
         ShowMinigolfRaceResults(currentPlayersRacing.Players);
         resultsScreen.style.display = DisplayStyle.Flex;
+        ShowMenuCursor();
         FocusButton(resultScreenContinueButton);
     }
 
@@ -810,6 +821,7 @@ private void Awake()
         yield return new WaitUntil(() => sorted);
 
         resultsScreen.style.display = DisplayStyle.Flex;
+        ShowMenuCursor();
         FocusButton(resultScreenContinueButton);
 
         yield return null;
