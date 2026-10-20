@@ -166,6 +166,12 @@ private void Awake()
         root.RegisterCallback<FocusInEvent>(OnMenuFocusIn);
         root.RegisterCallback<FocusOutEvent>(OnMenuFocusOut);
         root.RegisterCallback<NavigationCancelEvent>(OnNavigationCancel);
+        // DEBUG-ENTER-HUB (temp)
+        root.RegisterCallback<NavigationSubmitEvent>(_e => Debug.Log($"[DBG-HUB] f{Time.frameCount} Submit target={(_e.target as VisualElement)?.name} focused={root.focusController?.focusedElement}"), TrickleDown.TrickleDown);
+        root.RegisterCallback<KeyDownEvent>(_e => Debug.Log($"[DBG-HUB] f{Time.frameCount} KeyDown {_e.keyCode} target={(_e.target as VisualElement)?.name}"), TrickleDown.TrickleDown);
+        root.RegisterCallback<PointerDownEvent>(_e => Debug.Log($"[DBG-HUB] f{Time.frameCount} PointerDown target={(_e.target as VisualElement)?.name} pos={_e.position}"), TrickleDown.TrickleDown);
+        root.RegisterCallback<ClickEvent>(_e => Debug.Log($"[DBG-HUB] f{Time.frameCount} Click target={(_e.target as VisualElement)?.name}"), TrickleDown.TrickleDown);
+        root.RegisterCallback<FocusInEvent>(_e => Debug.Log($"[DBG-HUB] f{Time.frameCount} FocusIn {(_e.target as VisualElement)?.name}"), TrickleDown.TrickleDown);
         FocusButton(controllerSelectionReadyButton);
     }
 
@@ -501,6 +507,7 @@ private void Awake()
 
     private void OnChangeLevelClick()
     {
+        Debug.Log($"[DBG-HUB] f{Time.frameCount} OnChangeLevelClick"); // DEBUG-ENTER-HUB (temp)
         m_hubOpenedFromEndScreen = false;
         pauseMenu.style.display = DisplayStyle.None;
         endScreenUI.style.display = DisplayStyle.None;
@@ -773,6 +780,7 @@ private void Awake()
 
     private void LoadSingleScene(SceneNames _sceneName)
     {
+        Debug.Log($"[DBG-HUB] f{Time.frameCount} LoadSingleScene {_sceneName}\n{System.Environment.StackTrace}"); // DEBUG-ENTER-HUB (temp)
         playerHub.style.display = DisplayStyle.None;
         AsyncLevelLoader.Instance.LoadScene(_sceneName);
     }
