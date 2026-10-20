@@ -10,6 +10,7 @@ using Player.Collections;
 using ScriptableObjects;
 using Sirenix.OdinInspector;
 using UnityEngine.InputSystem;
+using MenuBack;
 using Button = UnityEngine.UIElements.Button;
 
 public class GameMenuEvents : MonoBehaviour
@@ -151,6 +152,7 @@ public class GameMenuEvents : MonoBehaviour
     private bool m_hubOpenedFromEndScreen;
     private Coroutine m_instructionRoutine;
     private VisualElement m_lastFocusedElement;
+    private readonly OncePerFrameGate m_backGate = new OncePerFrameGate();
 
 
 private void Awake()
@@ -163,7 +165,7 @@ private void Awake()
         InitializeSlotElements();
         root.RegisterCallback<FocusInEvent>(OnMenuFocusIn);
         root.RegisterCallback<FocusOutEvent>(OnMenuFocusOut);
-        root.RegisterCallback<NavigationCancelEvent>(OnControllerSelectionCancel);
+        root.RegisterCallback<NavigationCancelEvent>(OnNavigationCancel);
         FocusButton(controllerSelectionReadyButton);
     }
 
@@ -367,22 +369,62 @@ private void Awake()
 
     public void ShowPauseMenu()
     {
-        if (resultsScreen.style.display == DisplayStyle.Flex)
-        {
-            FocusButton(resultScreenContinueButton);
-            return;
-        }
-
-        if (endScreenUI.style.display == DisplayStyle.Flex)
-        {
-            FocusButton(endScreenRestartButton);
-            return;
-        }
-
-        pauseMenu.style.display = DisplayStyle.Flex;
-        FocusButton(pauseMenuResumeButton);
-        FreezeTimeScale();
+        HandleBack();
     }
+
+    private void HandleBack()
+    {
+        if (!m_backGate.TryPass(Time.frameCount)) return;
+
+        switch (MenuBackRouter.Resolve(GetOpenMenus()))
+        {
+            case MenuBackAction.ControllerSelectionBack:
+                OnControllerSelectionBack();
+                break;
+            case MenuBackAction.SettingsBack:
+                OnSettingsBackButtonClick();
+                break;
+            case MenuBackAction.JetskiModusBack:
+                OnJetskiJoyrideBack();
+                break;
+            case MenuBackAction.MinigolfModusBack:
+                OnMinigolfMayhemBack();
+                break;
+            case MenuBackAction.HubBack:
+                OnPlayerHubBack();
+                break;
+            case MenuBackAction.FocusResults:
+                FocusButton(resultScreenContinueButton);
+                break;
+            case MenuBackAction.FocusEndScreen:
+                FocusButton(endScreenRestartButton);
+                break;
+            case MenuBackAction.ClosePause:
+                OnResumeGameClick();
+                break;
+            case MenuBackAction.OpenPause:
+                pauseMenu.style.display = DisplayStyle.Flex;
+                FocusButton(pauseMenuResumeButton);
+                FreezeTimeScale();
+                break;
+        }
+    }
+
+    private OpenMenus GetOpenMenus()
+    {
+        OpenMenus open = OpenMenus.None;
+        if (IsShown(controllerSelectionMenu)) open |= OpenMenus.ControllerSelection;
+        if (IsShown(settingsMenu)) open |= OpenMenus.Settings;
+        if (IsShown(jetskiJoyrideModusSelection)) open |= OpenMenus.JetskiModus;
+        if (IsShown(minigolfMayhemModusSelection)) open |= OpenMenus.MinigolfModus;
+        if (IsShown(playerHub)) open |= OpenMenus.Hub;
+        if (IsShown(resultsScreen)) open |= OpenMenus.Results;
+        if (IsShown(endScreenUI)) open |= OpenMenus.EndScreen;
+        if (IsShown(pauseMenu)) open |= OpenMenus.Pause;
+        return open;
+    }
+
+    private static bool IsShown(VisualElement _element) => _element.style.display == DisplayStyle.Flex;
 
     public void HidePauseMenu()
     {
@@ -645,12 +687,13 @@ private void Awake()
         LoadSingleScene(SceneNames.MainMenu);
     }
 
-    private void OnControllerSelectionCancel(NavigationCancelEvent _evt)
+    private void OnNavigationCancel(NavigationCancelEvent _evt)
     {
-        if (controllerSelectionMenu.style.display != DisplayStyle.Flex) return;
+        // B/Cancel never opens the pause menu during gameplay. Only Esc/Start (Pause action) do.
+        if (GetOpenMenus() == OpenMenus.None) return;
 
         _evt.StopPropagation();
-        OnControllerSelectionBack();
+        HandleBack();
     }
 
     private void OnLoadBowlingBattle()
